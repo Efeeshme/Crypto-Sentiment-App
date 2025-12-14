@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ coin }} Analysis</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            background: #0b0b0b;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 50px auto;
+            background: #111;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 0 40px rgba(255, 166, 0, 0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffa600;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #181818;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .label {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-bottom: 6px;
+        }
+
+        .keywords span {
+            display: inline-block;
+            padding: 6px 12px;
+            margin: 4px 4px 0 0;
+            border: 1px solid #ffa600;
+            border-radius: 10px;
+            color: #ffa600;
+            font-size: 13px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #ffa600;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* -------- SENTIMENT BAR -------- */
+
+        .sentiment-bar {
+            position: relative;
+            margin-top: 18px;
+        }
+
+        .sentiment-track {
+            height: 12px;
+            border-radius: 8px;
+            background: linear-gradient(
+                to right,
+                #d50000 0%,
+                #ffab00 50%,
+                #00c853 100%
+            );
+        }
+
+        .sentiment-indicator {
+            position: absolute;
+            top: -6px;
+            width: 16px;
+            height: 24px;
+            border-radius: 4px;
+            transform: translateX(-50%);
+        }
+
+        .sentiment-indicator.positive {
+            background: #00c853;
+        }
+
+        .sentiment-indicator.negative {
+            background: #d50000;
+        }
+
+        .sentiment-indicator.neutral {
+            background: #ffab00;
+        }
+
+        .sentiment-score {
+            margin-top: 10px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ coin }} Analysis</h1>
+
+    <div class="card">
+        <div class="label">Sentiment</div>
+        <strong>{{ analysis.sentiment|title }}</strong>
+    </div>
+
+    <div class="card">
+        <div class="label">AI Summary</div>
+        <div>{{ analysis.summary }}</div>
+    </div>
+
+    <div class="card">
+        <div class="label">Keywords</div>
+        <div class="keywords">
+            {% for k in analysis.keywords %}
+                <span>{{ k }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- SENTIMENT OVERVIEW -->
+    <div class="card">
+        <div class="label">Sentiment Overview</div>
+
+        <div class="sentiment-bar">
+            <div class="sentiment-track"></div>
+
+            <div class="sentiment-indicator
+                {% if analysis.score > 0 %}positive
+                {% elif analysis.score < 0 %}negative
+                {% else %}neutral{% endif %}"
+                style="left: {{ analysis.score|add:100 }}%;">
+            </div>
+        </div>
+
+        <div class="sentiment-score">
+            Score: {{ analysis.score }}
+        </div>
+    </div>
+
+    <form action="{% url 'user_input' %}">
+        <button type="submit">Analyze Another Coin</button>
+    </form>
+
+</div>
+
+</body>
+</html>

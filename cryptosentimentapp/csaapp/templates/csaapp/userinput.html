@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coin Seçimi</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0d0d0d;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            margin: 70px auto;
+            background: #111;
+            padding: 32px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(255, 153, 0, 0.2);
+            text-align: center;
+        }
+
+        h2 {
+            color: #ffa600;
+            margin-bottom: 22px;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        /* Searchable dropdown styles */
+        .search-container {
+            position: relative;
+             width: 85%;
+            margin-bottom: 20px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: #1b1b1b;
+            border: 2px solid #ffa600;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        #searchInput::placeholder {
+            color: #bbb;
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 47px;
+            width: 100%;
+            max-height: 220px;
+            overflow-y: auto;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 10px;
+            display: none;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            padding: 10px;
+            cursor: pointer;
+            color: #fff;
+            border-bottom: 1px solid #222;
+        }
+
+        .dropdown-item:hover {
+            background: #ffa600;
+            color: #111;
+        }
+
+        button {
+            margin-top: 10px;
+            width: 100%;
+            padding: 14px;
+            background: #ffa600;
+            color: #111;
+            font-weight: bold;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #ffbe40;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Coin / Token Selection</h2>
+
+        <form method="POST" action="{% url 'analyze' %}">
+            {% csrf_token %}
+
+            <!-- Searchable dropdown -->
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Select Coin..." autocomplete="off">
+
+                <div class="dropdown" id="dropdownList">
+                    {% for coin in coins %}
+                        <div class="dropdown-item" data-value="{{ coin.symbol }}">
+                            {{ coin.name }} ({{ coin.symbol }})
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Hidden input selected coin -->
+            <input type="hidden" name="coin" id="selectedCoin">
+
+            <button type="submit">Analyse</button>
+        </form>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const dropdownList = document.getElementById("dropdownList");
+        const items = dropdownList.getElementsByClassName("dropdown-item");
+        const hiddenInput = document.getElementById("selectedCoin");
+
+        searchInput.addEventListener("input", function() {
+            const query = this.value.toLowerCase();
+            dropdownList.style.display = "block";
+
+            for (let item of items) {
+                const text = item.innerText.toLowerCase();
+                item.style.display = text.includes(query) ? "block" : "none";
+            }
+        });
+
+        // Selecting a coin
+        for (let item of items) {
+            item.addEventListener("click", function() {
+                searchInput.value = this.innerText;
+                hiddenInput.value = this.getAttribute("data-value");
+                dropdownList.style.display = "none";
+            });
+        }
+
+        // Open dropdown on click
+        searchInput.addEventListener("click", function() {
+            dropdownList.style.display = "block";
+        });
+
+        // Click outside → close dropdown
+        document.addEventListener("click", function(e) {
+            if (!searchInput.contains(e.target) && !dropdownList.contains(e.target)) {
+                dropdownList.style.display = "none";
+            }
+        });
+    </script>
+
+</body>
+</html>
